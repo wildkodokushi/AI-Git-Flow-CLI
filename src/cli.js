@@ -12,7 +12,7 @@ import { loadConfig, resolveOptions } from './config.js';
 import { UserError } from './errors.js';
 import { helpFor } from './help.js';
 import { setUiLocale, t, uiLocale } from './i18n.js';
-import { showCurrentValue } from './query.js';
+import { showCurrentLine, showCurrentValue } from './query.js';
 import * as ui from './ui.js';
 
 const OPTIONS = {
@@ -49,6 +49,8 @@ const OPTIONS = {
   insecure: { type: 'boolean' },
   quick: { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
+  all: { type: 'boolean', short: 'a' },
+  hints: { type: 'boolean' },
   version: { type: 'boolean', short: 'v' },
 };
 
@@ -158,8 +160,22 @@ export function version() {
   return JSON.parse(fs.readFileSync(file, 'utf8')).version;
 }
 
-export function helpText() {
-  return helpFor(uiLocale(), version());
+export function helpText({ all = false } = {}) {
+  return helpFor(uiLocale(), version(), { all });
+}
+
+/** `aigf hints` (or --hints): the current value of every option that has one. */
+function showAllHints(config) {
+  const opts = resolveOptions({}, config);
+  ui.print('');
+  ui.print(ui.c.cyan(t('hints.title')));
+  for (const option of ['lang', 'uiLang', 'branch', 'base', 'remote', 'provider', 'model', 'prModel', 'author', 'year', 'maxCodeGroups', 'maxDiffChars', 'prMaxChars']) {
+    const flag = option === 'branch' ? '-b, --branch' : `--${option.replace(/[A-Z]/g, (l) => `-${l.toLowerCase()}`)}`;
+    showCurrentLine(option, flag, { opts, config });
+  }
+  ui.print('');
+  ui.print(ui.c.gray(t('hints.footer')));
+  return 0;
 }
 
 export async function main(argv) {
@@ -177,9 +193,11 @@ export async function main(argv) {
     return 0;
   }
   if (flags.help || first === 'help') {
-    ui.print(helpText());
+    ui.print(helpText({ all: Boolean(flags.all) }).trimEnd());
     return 0;
   }
+
+  if (flags.hints || first === 'hints') return showAllHints(config);
 
   const command = first ?? 'commit';
   const handler = HANDLERS[command];

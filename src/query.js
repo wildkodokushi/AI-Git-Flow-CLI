@@ -85,3 +85,12 @@ export function showCurrentValue(optionName, ctx) {
   ui.tip(t('tip.change', { how: t(`tip.how.${key}`) }));
   return 0;
 }
+
+/** One line for `aigf hints`: flag, current value, what the option is. */
+export function showCurrentLine(optionKey, flag, ctx) {
+  const compute = CURRENT[optionKey];
+  if (!compute) return;
+  const value = compute(ctx);
+  const shown = value === null ? t('hints.noRepo') : value === '' ? t('tip.none') : value;
+  ui.print(`  ${ui.c.white(flag.padEnd(20))} ${String(shown).padEnd(18)} ${ui.c.gray(t(`tip.title.${optionKey}`))}`);
+}

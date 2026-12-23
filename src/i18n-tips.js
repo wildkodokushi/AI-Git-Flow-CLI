@@ -36,6 +36,9 @@ export const TIPS = {
     'cli.unknownOption': 'Unknown option {option}.{suggestion} Help: aigf help',
     'cli.didYouMean': ' Did you mean {suggestion}?',
     'cli.badArgs': '{message} Help: aigf help',
+    'hints.title': 'Current values',
+    'hints.noRepo': 'no repository',
+    'hints.footer': 'Change any of them: aigf <option> <value>, or permanently: aigf config set <key> <value>',
   },
   ru: {
     'tip.current': '{title} ({flag}): {value}',
@@ -72,5 +75,8 @@ export const TIPS = {
     'cli.unknownOption': 'Неизвестный параметр {option}.{suggestion} Справка: aigf help',
     'cli.didYouMean': ' Возможно, вы имели в виду {suggestion}?',
     'cli.badArgs': '{message} Справка: aigf help',
+    'hints.title': 'Текущие значения',
+    'hints.noRepo': 'нет репозитория',
+    'hints.footer': 'Изменить: aigf <параметр> <значение>, навсегда: aigf config set <ключ> <значение>',
   },
 };

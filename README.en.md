@@ -140,6 +140,8 @@ aigf config show | path | set <key> <value> | unset <key>
 
 ## Options
 
+**Help and current values.** `aigf -h` prints a short help with the commands and common options. `aigf help -a` (or `aigf -h -a`) lists every option. `aigf hints` (or `aigf --hints`) shows the current value of each option and how to change it.
+
 **An option without a value shows the current one.** If you forget what is set, there is no need to open the settings: type the option with no value.
 
 ```text
@@ -157,7 +159,7 @@ This works for `-b/--branch`, `--base`, `--lang`, `--ui-lang`, `--remote`, `--pr
 | Option | Description |
 |---|---|
 | `-b`, `--branch <name>` | New branch name. `.` stays on the current branch. |
-| `--stay`, `--here` | No new branch; no pull request. |
+| `--stay`, `--here` | No new branch; no pull request. `--here` is the same as `--stay`. |
 | `--dry-run`, `--dry` | Show the result, change nothing. |
 | `-y`, `--yes` | Do not ask for confirmation. |
 | `--lang en\|ru` | Language of generated texts. Default `en`. |

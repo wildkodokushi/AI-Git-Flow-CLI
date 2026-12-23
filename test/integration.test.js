@@ -392,13 +392,21 @@ test('commit --deep-pr sends the diff and adds checks and notes to the PR body',
 test('--ui-lang en switches the interface to English while generated texts keep their language', async () => {
   const home = tmp('aiflow-home-');
   const help = await runCli(['--help', '--ui-lang', 'en'], { home });
-  assert.match(help.stdout, /QUICK START/);
-  assert.match(help.stdout, /aigf --dry-run +see the commit plan/);
-  assert.match(help.stdout, /--deep-pr/);
+  assert.match(help.stdout, /Usage: aigf <command> \[options\]/);
+  assert.match(help.stdout, /--stay, --here +no new branch/);
+  assert.match(help.stdout, /Common options/);
+  assert.match(help.stdout, /All options: aigf help -a/);
+  assert.doesNotMatch(help.stdout, /QUICK START|COMMON SCENARIOS/);
+
+  const full = await runCli(['help', '-a', '--ui-lang', 'en'], { home });
+  assert.match(full.stdout, /--deep-pr/);
+  assert.match(full.stdout, /-s, --stay, --here/);
+  assert.match(full.stdout, /hints +current option values/);
 
   const ru = await runCli(['--help', '--ui-lang', 'ru'], { home });
-  assert.match(ru.stdout, /БЫСТРЫЙ СТАРТ/);
-  assert.match(ru.stdout, /aigf --dry-run +посмотреть план коммитов/);
+  assert.match(ru.stdout, /Использование: aigf <команда> \[параметры\]/);
+  assert.match(ru.stdout, /--stay, --here +без новой ветки/);
+  assert.match(ru.stdout, /Все параметры: aigf help -a/);
 
   const ctx = makeRepo(undefined, { withRemote: false });
   writeFiles(ctx.dir, { 'style.css': 'g {}\n' });
@@ -603,3 +611,30 @@ test('unknown options get a friendly message with a suggestion', async () => {
   const english = await runCli(['--ui-lang', 'en', '--dryrun'], { home });
   assert.match(english.output, /Unknown option --dryrun\. Did you mean --dry-run\?/);
 });
+
+
+test('--here is a working alias of --stay and is documented', async () => {
+  const home = tmp('aiflow-home-');
+  const short = await runCli(['-h', '--ui-lang', 'en'], { home });
+  assert.match(short.stdout, /--stay, --here/);
+  const repo = makeRepo(undefined, { withRemote: false });
+  writeFiles(repo.dir, { 'style.css': 'h {}\n' });
+  writeConfig(home, mock);
+  const here = await runCli(['--here', '--yes'], { cwd: repo.dir, home });
+  assert.equal(here.code, 0, here.output);
+  assert.match(here.output, /Остаёмся в ветке main/);
+  assert.equal(git(repo.dir, 'rev-parse', '--abbrev-ref', 'HEAD').trim(), 'main');
+});
+
+test('hints: the command and --hints print the current values and exit 0', async () => {
+  const home = tipHome({ provider: 'mock' });
+  const cmd = await runCli(['hints', '--ui-lang', 'en'], { home });
+  assert.equal(cmd.code, 0, cmd.output);
+  assert.match(cmd.stdout, /Current values/);
+  assert.match(cmd.stdout, /--lang +ru/);
+  assert.match(cmd.stdout, /--provider +mock/);
+  const flag = await runCli(['--hints'], { home });
+  assert.equal(flag.code, 0);
+  assert.match(flag.stdout, /Текущие значения/);
+});
+
